@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Maral!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffe0f0 0%, #ffd6f0 25%, #ffecd2 50%, #d6f0ff 75%, #e8d6ff 100%);
+    background-size: 400% 400%;
+    animation: bgShift 8s ease infinite;
+    font-family: 'Quicksand', sans-serif;
+    overflow-x: hidden;
+  }
+  @keyframes bgShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ===== FLOATING DECOS ===== */
+  .deco {
+    position: fixed;
+    pointer-events: none;
+    animation: floatUp linear infinite;
+    opacity: 0.7;
+    z-index: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ===== PASSWORD SCREEN ===== */
+  #password-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffe0f0, #e8d6ff, #ffd6f0);
+    background-size: 300% 300%;
+    animation: bgShift 6s ease infinite;
+    padding: 30px;
+  }
+  .pw-pig {
+    animation: pigWobble 3s ease-in-out infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes pigWobble {
+    0%, 100% { transform: rotate(-5deg) scale(1); }
+    50%       { transform: rotate(5deg) scale(1.06); }
+  }
+  .pw-title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.5rem, 5vw, 2.4rem);
+    color: #ff6b9d;
+    text-align: center;
+    margin-bottom: 8px;
+    text-shadow: 2px 2px 0 #ffb3d1;
+  }
+  .pw-hint {
+    font-size: 1rem;
+    color: #a070c0;
+    font-weight: 600;
+    margin-bottom: 32px;
+    text-align: center;
+    max-width: 280px;
+    line-height: 1.5;
+  }
+  .pw-boxes {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .pw-box {
+    width: 60px;
+    height: 72px;
+    border: 3px solid #ffb3d1;
+    border-radius: 16px;
+    background: white;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ff6b9d;
+    text-align: center;
+    outline: none;
+    box-shadow: 0 4px 16px rgba(255,107,157,0.2);
+    transition: border-color 0.2s, transform 0.1s;
+    caret-color: transparent;
+    cursor: pointer;
+  }
+  .pw-box:focus {
+    border-color: #ff6b9d;
+    transform: scale(1.08);
+    box-shadow: 0 6px 22px rgba(255,107,157,0.35);
+  }
+  .pw-box.filled { background: #fff0f7; }
+  .pw-box.error  { border-color: #ff3366; animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-8px); }
+    40%     { transform: translateX(8px); }
+    60%     { transform: translateX(-6px); }
+    80%     { transform: translateX(6px); }
+  }
+  .pw-error-msg {
+    color: #ff3366;
+    font-weight: 700;
+    font-size: 0.95rem;
+    height: 20px;
+    transition: opacity 0.3s;
+  }
+  #password-screen.fade-out {
+    animation: fadeOut 0.8s ease forwards;
+  }
+  @keyframes fadeOut {
+    to { opacity: 0; pointer-events: none; }
+  }
+
+  /* ===== MAIN SCREEN ===== */
+  #main-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    padding: 20px;
+  }
+  .title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: #ff6b9d;
+    text-shadow: 3px 3px 0px #ff9fbf, 6px 6px 0px rgba(255,107,157,0.2);
+    text-align: center;
+    margin-bottom: 8px;
+    animation: bounce 2s ease infinite;
+  }
+  .subtitle {
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    color: #c76bff;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+  }
+  .pig-container { margin-bottom: 20px; animation: pigWobble 3s ease-in-out infinite; }
+
+  /* ===== GIFT BOX ===== */
+  #gift-btn {
+    cursor: pointer;
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: giftPulse 2s ease infinite;
+  }
+  @keyframes giftPulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.06); }
+  }
+  .gift-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ff6b9d;
+    background: white;
+    padding: 6px 18px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(255,107,157,0.3);
+    animation: labelBlink 1.5s ease infinite;
+  }
+  @keyframes labelBlink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.6; }
+  }
+
+  /* ===== EXPLOSION SCREEN ===== */
+  #explosion-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(255,230,245,0.6);
+    backdrop-filter: blur(2px);
+  }
+  .fly-photo {
+    position: absolute;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 4px solid white;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    opacity: 0;
+  }
+
+  /* ===== ENVELOPE ===== */
+  #envelope-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    z-index: 200;
+  }
+  #envelope-btn.show {
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+  @keyframes popIn {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(0); }
+    100% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  }
+  .env-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ff6b9d;
+    background: white;
+    padding: 5px 16px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(255,107,157,0.3);
+    animation: labelBlink 1.5s ease infinite;
+    white-space: nowrap;
+  }
+
+  /* ===== LETTER SCREEN ===== */
+  #letter-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(60,10,40,0.78);
+    backdrop-filter: blur(8px);
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px 16px 60px;
+    overflow-y: auto;
+  }
+  #letter-screen.active { display: flex; }
+
+  .scroll-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+  }
+  .scroll-rod {
+    width: 100%;
+    height: 32px;
+    border-radius: 16px;
+    background: linear-gradient(to bottom,
+      #c8a84b 0%, #f0d070 30%, #c8a84b 55%, #8B6014 80%, #c8a84b 100%);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.3);
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  .scroll-rod::before, .scroll-rod::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 42px;
+    border-radius: 11px;
+    background: linear-gradient(to bottom, #c8a84b, #8B6014, #c8a84b);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+  .scroll-rod::before { left: -8px; }
+  .scroll-rod::after  { right: -8px; }
+
+  .scroll-body {
+    width: calc(100% - 8px);
+    background:
+      repeating-linear-gradient(
+        180deg, transparent, transparent 31px,
+        rgba(180,120,60,0.07) 31px, rgba(180,120,60,0.07) 32px
+      ),
+      linear-gradient(160deg, #fdf3dc 0%, #fae8c0 40%, #fdf0d5 70%, #f7e4b8 100%);
+    overflow: hidden;
+    max-height: 0;
+    position: relative;
+    z-index: 1;
+    box-shadow: inset 0 0 30px rgba(140,90,20,0.12),
+                2px 0 8px rgba(0,0,0,0.15), -2px 0 8px rgba(0,0,0,0.15);
+  }
+  .scroll-body.unrolling {
+    animation: unrollDown 2.2s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  @keyframes unrollDown {
+    0%   { max-height: 0; }
+    100% { max-height: 3000px; }
+  }
+  .scroll-body::before {
+    content: '';
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 18px;
+    background: linear-gradient(to bottom, rgba(140,90,20,0.18), transparent);
+    pointer-events: none;
+  }
+  .scroll-content {
+    padding: 28px 36px 36px;
+    opacity: 0;
+    animation: fadeInText 0.8s 1.6s ease forwards;
+  }
+  @keyframes fadeInText {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Magnified state */
+  .scroll-content.magnified .letter-body { font-size: 1.35rem; line-height: 2.2; }
+  .scroll-content.magnified .letter-header h2 { font-size: 1.8rem; }
+
+  /* Magnifier button */
+  #magnifier-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 22px;
+    z-index: 400;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff6b9d, #c76bff);
+    color: white;
+    font-size: 1.5rem;
+    box-shadow: 0 6px 20px rgba(255,107,157,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+  }
+  #magnifier-btn:hover { transform: scale(1.12); }
+  #magnifier-btn.visible { display: flex; }
+  #magnifier-btn.active { background: linear-gradient(135deg, #c76bff, #ff6b9d); }
+
+  /* Letter close button */
+  .letter-close {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    font-size: 1.4rem;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    color: white;
+    font-weight: 900;
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .letter-close:hover { background: rgba(255,107,157,0.6); }
+
+  .letter-header { text-align: center; margin-bottom: 20px; }
+  .letter-header h2 {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    color: #8B3a14;
+    line-height: 1.4;
+    text-shadow: 1px 1px 0 rgba(255,200,100,0.5);
+    transition: font-size 0.3s;
+  }
+  .letter-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+    color: #c8904b;
+    font-size: 1.1rem;
+  }
+  .letter-divider::before, .letter-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #c8904b, transparent);
+  }
+  .letter-body {
+    font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+    color: #4a2a10;
+    line-height: 2;
+    white-space: pre-line;
+    font-weight: 600;
+    transition: font-size 0.3s, line-height 0.3s;
+  }
+  .letter-signature {
+    text-align: center;
+    margin-top: 24px;
+    font-family: 'Pacifico', cursive;
+    font-size: 1.3rem;
+    color: #8B3a14;
+  }
+
+  /* Floating letter button */
+  #open-letter-btn {
+    display: none;
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff6b9d, #c76bff);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    box-shadow: 0 8px 25px rgba(255,107,157,0.5);
+    animation: floatBtn 2s ease infinite;
+    white-space: nowrap;
+  }
+  #open-letter-btn.show { display: block; }
+  @keyframes floatBtn {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%       { transform: translateX(-50%) translateY(-6px); }
+  }
+
+  /* ===== PHOTO VIEWER ===== */
+  #photo-viewer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: rgba(0,0,0,0.93);
+    align-items: center;
+    justify-content: center;
+  }
+  #photo-viewer.active { display: flex; }
+  #viewer-img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 0 60px rgba(255,107,157,0.5);
+  }
+  .viewer-close {
+    position: absolute;
+    top: 16px; right: 20px;
+    font-size: 2rem;
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 900;
+  }
+  .viewer-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2.5rem;
+    color: white;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    cursor: pointer;
+    padding: 10px 18px;
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+  .viewer-nav:hover { background: rgba(255,255,255,0.25); }
+  #viewer-prev { left: 12px; }
+  #viewer-next { right: 12px; }
+</style>
+</head>
+<body>
+
+<!-- Floating decorations -->
+<div id="decos"></div>
+
+<!-- ===== PASSWORD SCREEN ===== -->
+<div id="password-screen">
+  <div class="pw-pig">
+    <svg width="130" height="130" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="130" rx="65" ry="55" fill="#FFB3C6"/>
+      <circle cx="100" cy="85" r="50" fill="#FFB3C6"/>
+      <ellipse cx="60" cy="52" rx="18" ry="22" fill="#FFB3C6" transform="rotate(-20 60 52)"/>
+      <ellipse cx="62" cy="53" rx="10" ry="13" fill="#FF8FAB" transform="rotate(-20 62 53)"/>
+      <ellipse cx="140" cy="52" rx="18" ry="22" fill="#FFB3C6" transform="rotate(20 140 52)"/>
+      <ellipse cx="138" cy="53" rx="10" ry="13" fill="#FF8FAB" transform="rotate(20 138 53)"/>
+      <circle cx="83" cy="78" r="10" fill="white"/>
+      <circle cx="117" cy="78" r="10" fill="white"/>
+      <circle cx="85" cy="79" r="5" fill="#3a2a3a"/>
+      <circle cx="119" cy="79" r="5" fill="#3a2a3a"/>
+      <circle cx="87" cy="77" r="2" fill="white"/>
+      <circle cx="121" cy="77" r="2" fill="white"/>
+      <ellipse cx="100" cy="98" rx="20" ry="15" fill="#FF8FAB"/>
+      <circle cx="93" cy="99" r="5" fill="#e06080" opacity="0.6"/>
+      <circle cx="107" cy="99" r="5" fill="#e06080" opacity="0.6"/>
+      <circle cx="70" cy="90" r="12" fill="#ff8fab" opacity="0.4"/>
+      <circle cx="130" cy="90" r="12" fill="#ff8fab" opacity="0.4"/>
+      <path d="M 90 110 Q 100 118 110 110" stroke="#c06080" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="pw-title">Hello there!</div>
+  <div class="pw-hint">Enter the date we started dating to unlock your surprise</div>
+  <div class="pw-boxes">
+    <input class="pw-box" id="pw0" maxlength="1" type="password" inputmode="numeric" pattern="[0-9]" readonly/>
+    <input class="pw-box" id="pw1" maxlength="1" type="password" inputmode="numeric" pattern="[0-9]" readonly/>
+    <input class="pw-box" id="pw2" maxlength="1" type="password" inputmode="numeric" pattern="[0-9]" readonly/>
+    <input class="pw-box" id="pw3" maxlength="1" type="password" inputmode="numeric" pattern="[0-9]" readonly/>
+  </div>
+  <div class="pw-error-msg" id="pw-error"></div>
+
+  <!-- Hidden number pad for all devices -->
+  <div id="numpad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;max-width:240px;width:100%;">
+    <button class="np-btn" onclick="npPress('1')">1</button>
+    <button class="np-btn" onclick="npPress('2')">2</button>
+    <button class="np-btn" onclick="npPress('3')">3</button>
+    <button class="np-btn" onclick="npPress('4')">4</button>
+    <button class="np-btn" onclick="npPress('5')">5</button>
+    <button class="np-btn" onclick="npPress('6')">6</button>
+    <button class="np-btn" onclick="npPress('7')">7</button>
+    <button class="np-btn" onclick="npPress('8')">8</button>
+    <button class="np-btn" onclick="npPress('9')">9</button>
+    <button class="np-btn" onclick="npClear()" style="background:#ffd6eb;color:#c040a0;">clear</button>
+    <button class="np-btn" onclick="npPress('0')">0</button>
+    <button class="np-btn" onclick="npBack()" style="background:#ffd6eb;color:#c040a0;">del</button>
+  </div>
+</div>
+
+<style>
+.np-btn {
+  padding: 16px 0;
+  border-radius: 14px;
+  border: 2px solid #ffb3d1;
+  background: white;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ff6b9d;
+  cursor: pointer;
+  font-family: 'Quicksand', sans-serif;
+  box-shadow: 0 3px 10px rgba(255,107,157,0.15);
+  transition: transform 0.1s, background 0.1s;
+}
+.np-btn:active { transform: scale(0.93); background: #fff0f7; }
+</style>
+
+<!-- ===== MAIN SCREEN ===== -->
+<div id="main-screen">
+  <div class="title">Happy Birthday</div>
+  <div class="title" style="color:#c76bff; margin-top:-8px;">Maral!</div>
+  <div class="subtitle">You are so loved</div>
+
+  <div class="pig-container">
+    <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="130" rx="65" ry="55" fill="#FFB3C6"/>
+      <circle cx="100" cy="85" r="50" fill="#FFB3C6"/>
+      <ellipse cx="60" cy="52" rx="18" ry="22" fill="#FFB3C6" transform="rotate(-20 60 52)"/>
+      <ellipse cx="62" cy="53" rx="10" ry="13" fill="#FF8FAB" transform="rotate(-20 62 53)"/>
+      <ellipse cx="140" cy="52" rx="18" ry="22" fill="#FFB3C6" transform="rotate(20 140 52)"/>
+      <ellipse cx="138" cy="53" rx="10" ry="13" fill="#FF8FAB" transform="rotate(20 138 53)"/>
+      <circle cx="83" cy="78" r="10" fill="white"/>
+      <circle cx="117" cy="78" r="10" fill="white"/>
+      <circle cx="85" cy="79" r="5" fill="#3a2a3a"/>
+      <circle cx="119" cy="79" r="5" fill="#3a2a3a"/>
+      <circle cx="87" cy="77" r="2" fill="white"/>
+      <circle cx="121" cy="77" r="2" fill="white"/>
+      <ellipse cx="100" cy="98" rx="20" ry="15" fill="#FF8FAB"/>
+      <circle cx="93" cy="99" r="5" fill="#e06080" opacity="0.6"/>
+      <circle cx="107" cy="99" r="5" fill="#e06080" opacity="0.6"/>
+      <circle cx="70" cy="90" r="12" fill="#ff8fab" opacity="0.4"/>
+      <circle cx="130" cy="90" r="12" fill="#ff8fab" opacity="0.4"/>
+      <path d="M 90 110 Q 100 118 110 110" stroke="#c06080" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="42" cy="135" rx="14" ry="22" fill="#FFB3C6" transform="rotate(-20 42 135)"/>
+      <ellipse cx="158" cy="135" rx="14" ry="22" fill="#FFB3C6" transform="rotate(20 158 135)"/>
+      <ellipse cx="78" cy="178" rx="16" ry="12" fill="#FFB3C6"/>
+      <ellipse cx="122" cy="178" rx="16" ry="12" fill="#FFB3C6"/>
+      <path d="M 160 125 Q 175 110 170 100 Q 165 90 175 85" stroke="#FF8FAB" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <polygon points="100,18 76,65 124,65" fill="#c76bff"/>
+      <ellipse cx="100" cy="65" rx="24" ry="8" fill="#a855d4"/>
+      <circle cx="100" cy="18" r="5" fill="#FFD700"/>
+      <line x1="86" y1="42" x2="90" y2="60" stroke="white" stroke-width="2" opacity="0.6"/>
+      <line x1="100" y1="30" x2="100" y2="62" stroke="white" stroke-width="2" opacity="0.6"/>
+      <line x1="114" y1="42" x2="110" y2="60" stroke="white" stroke-width="2" opacity="0.6"/>
+    </svg>
+  </div>
+
+  <button id="gift-btn" onclick="openGift()">
+    <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="75" width="120" height="75" rx="8" fill="#FF6B9D"/>
+      <rect x="12" y="55" width="136" height="28" rx="8" fill="#FF8FAB"/>
+      <rect x="72" y="55" width="16" height="28" fill="#FFD700"/>
+      <rect x="72" y="83" width="16" height="67" fill="#FFD700"/>
+      <rect x="20" y="108" width="120" height="14" fill="#FFD700" opacity="0.85"/>
+      <ellipse cx="65" cy="55" rx="25" ry="14" fill="#FFD700" transform="rotate(-20 65 55)"/>
+      <ellipse cx="95" cy="55" rx="25" ry="14" fill="#FFD700" transform="rotate(20 95 55)"/>
+      <circle cx="80" cy="55" r="10" fill="#FFA500"/>
+      <circle cx="45" cy="100" r="4" fill="white" opacity="0.5"/>
+      <circle cx="115" cy="95" r="3" fill="white" opacity="0.5"/>
+      <circle cx="100" cy="120" r="5" fill="white" opacity="0.4"/>
+    </svg>
+    <div class="gift-label">Tap to open your gift!</div>
+  </button>
+</div>
+
+<!-- ===== EXPLOSION SCREEN ===== -->
+<div id="explosion-screen">
+  <button id="envelope-btn" onclick="openLetter()">
+    <svg width="140" height="105" viewBox="0 0 140 105" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="25" width="130" height="75" rx="10" fill="#fff0f7" stroke="#ffb3d1" stroke-width="3"/>
+      <path d="M5 25 L70 68 L135 25 Z" fill="#ffd6eb" stroke="#ffb3d1" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M5 100 L50 60" stroke="#ffb3d1" stroke-width="2" opacity="0.5"/>
+      <path d="M135 100 L90 60" stroke="#ffb3d1" stroke-width="2" opacity="0.5"/>
+      <circle cx="70" cy="68" r="14" fill="#FF6B9D" stroke="white" stroke-width="2"/>
+      <text x="63" y="73" font-size="14" fill="white">&#x1F495;</text>
+    </svg>
+    <div class="env-label">Open your letter!</div>
+  </button>
+</div>
+
+<!-- Floating letter button -->
+<button id="open-letter-btn" onclick="openLetter()">Open your letter!</button>
+
+<!-- ===== LETTER SCREEN ===== -->
+<div id="letter-screen">
+  <button class="letter-close" onclick="closeLetter()">&#x2715;</button>
+  <button id="magnifier-btn" onclick="toggleMagnifier()" title="Zoom in/out">&#x1F50D;</button>
+  <div class="scroll-wrapper">
+    <div class="scroll-rod"></div>
+    <div class="scroll-body" id="scroll-body">
+      <div class="scroll-content" id="scroll-content">
+        <div class="letter-header">
+          <h2>Happy Birthdayyy to my dearest Maral</h2>
+        </div>
+        <div class="letter-divider">~ from your loved one ~</div>
+        <div class="letter-body">Vrgelj hajuud baij namaig demjdegt cn byrllaa uurtai vyd mn tewchij, gunigtai vyd mn nuruug mn ilj, jargaltai vyd mn jargaliig maani huwaaltsdg hairdaaaaa hyzgaaargvi ih hairtaiishvvvv.
+
+Mnii amidrald chi orj irsneer utga uchir, ungu, az jargal, gunig haruusal delhiin bvh medrmjiig ndd medrvvlsn hvnshvvv udkuuu hyyulaaaaa znduu tsug aylaad znduu goy baih bolhoor joohn tewcheereii.
+
+PP bga hugatsaandaa mash ih hvchtei baigaarai, shantarj bolhgvi, heleee beldeeed mash ih ym suraad hvreed irrei hairdaa sanaaa zowltgveee hairaaa hairn cmda vnench bgaashvvv.
+
+Uurhairuu ywhgv ch bj mgdgv bolhoor hairn zawtaii bh bhaaa tiim bolhoor ali bolh keep in touch hiihiih hicheenee udr bolgon chatlhiig hicheenee zayuuuu zaaa haiirtaiishvvvv.</div>
+        <div class="letter-divider">~ ~ ~</div>
+        <div class="letter-signature">Hamgiin mundug vr Maral</div>
+        <div style="text-align:center;font-size:1rem;color:#8B3a14;font-weight:700;margin:10px 0 16px;">17 nasniii tursun udriin mend hvrgey!</div>
+        <div style="text-align:center;font-size:1.4rem;line-height:2;letter-spacing:6px;color:#c87040;">
+          &hearts;&hearts;&hearts;&hearts;&hearts;&hearts;&hearts;&hearts;&hearts;
+        </div>
+        <div class="letter-signature" style="margin-top:10px;color:#c76040;">haiiirtaiiiishvvvv</div>
+        <div style="text-align:center;font-size:1rem;margin-top:8px;color:#8B3a14;font-weight:700;padding-bottom:8px;">vnsiiiyyyyy</div>
+      </div>
+    </div>
+    <div class="scroll-rod"></div>
+  </div>
+</div>
+
+<!-- ===== PHOTO VIEWER ===== -->
+<div id="photo-viewer">
+  <button class="viewer-close" onclick="closeViewer()">&#x2715;</button>
+  <button class="viewer-nav" id="viewer-prev" onclick="changePhoto(-1)">&#x2039;</button>
+  <img id="viewer-img" src="" alt="photo"/>
+  <button class="viewer-nav" id="viewer-next" onclick="changePhoto(1)">&#x203A;</button>
+</div>
+
+<script>
+const PHOTOS = [
+  "photos/2AA1D104-3A72-4131-8E13-CDE60C22A8DD.JPG",
+  "photos/3D594C2D-6778-498F-AE2B-18061C13DA84.JPG",
+  "photos/46040AA9-819B-4667-B26E-6C6F01769D0A.JPG",
+  "photos/4910426C-A360-4E04-92B2-2DF34080FFDF.JPG",
+  "photos/51703EA8-1E0F-4AC7-84CE-2EF4507B5CFE.JPG",
+  "photos/C0D0C4E8-9C80-4E1B-B7F5-36C903A0C341.JPG",
+  "photos/DB944909-DF5E-4264-9020-A822B3438951.JPG",
+  "photos/ECE04348-E674-46D9-8CE6-13BFDD10FF70.JPG",
+  "photos/F0E29675-E325-4D75-A78C-D1BBD6B4F2BC.JPG",
+  "photos/FDE415BD-77B8-4A63-9E25-47EEB63E80A7.JPG",
+  "photos/IMG_1506.JPG",
+  "photos/IMG_3009.JPG",
+  "photos/IMG_3247.jpg",
+  "photos/IMG_3249.jpg",
+  "photos/IMG_3541.jpg",
+  "photos/IMG_3865.jpg",
+  "photos/IMG_3896.jpg",
+  "photos/IMG_4089.jpg",
+  "photos/IMG_4090.JPG",
+  "photos/IMG_4741.JPG",
+  "photos/IMG_4858.JPG",
+  "photos/IMG_5265.jpg",
+  "photos/IMG_5900.jpg",
+  "photos/IMG_6519.JPG",
+  "photos/IMG_6582.JPG",
+  "photos/IMG_6904.JPG",
+  "photos/IMG_7774.JPG",
+  "photos/IMG_7982.JPG",
+  "photos/cpm35 2025-08-14 180547.985.JPG",
+  "photos/cpm35 2025-08-14 180952.611.JPG",
+  "photos/cpm35 2025-08-14 212325.257.JPG",
+  "photos/cpm35 2025-08-14 212340.980.JPG",
+  "photos/cpm35 2025-09-01 135045.466.JPG",
+  "photos/cpm35 2026-03-16 1650463EF8DDC7EA9D.JPG"
+];
+
+const DECOS = ['*','~','o','*','~','*','o','~'];
+
+// ===== FLOATING DECOS =====
+const DECO_CHARS = ['&#10022;','&#10023;','&#9825;','&#10033;','&#9737;','&#10025;'];
+function spawnDecos() {
+  const container = document.getElementById('decos');
+  const chars = ['❀','✿','❋','✾','♡','✦','✧','⋆','·'];
+  setInterval(() => {
+    const el = document.createElement('div');
+    el.className = 'deco';
+    el.textContent = chars[Math.floor(Math.random() * chars.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+    el.style.color = ['#FF6B9D','#c76bff','#FFD700','#ff8fab','#ffb3d1'][Math.floor(Math.random()*5)];
+    const dur = 4 + Math.random() * 6;
+    el.style.animationDuration = dur + 's';
+    container.appendChild(el);
+    setTimeout(() => el.remove(), dur * 1000);
+  }, 350);
+}
+spawnDecos();
+
+// ===== PASSWORD =====
+const CORRECT = '0311';
+let pwValue = '';
+
+function npPress(d) {
+  if (pwValue.length >= 4) return;
+  pwValue += d;
+  updateBoxes();
+  if (pwValue.length === 4) checkPassword();
+}
+function npBack() {
+  pwValue = pwValue.slice(0, -1);
+  updateBoxes();
+  document.getElementById('pw-error').textContent = '';
+}
+function npClear() {
+  pwValue = '';
+  updateBoxes();
+  document.getElementById('pw-error').textContent = '';
+}
+function updateBoxes() {
+  for (let i = 0; i < 4; i++) {
+    const box = document.getElementById('pw' + i);
+    box.value = pwValue[i] ? '●' : '';
+    box.classList.toggle('filled', !!pwValue[i]);
+    box.classList.remove('error');
+  }
+}
+function checkPassword() {
+  if (pwValue === CORRECT) {
+    const screen = document.getElementById('password-screen');
+    screen.classList.add('fade-out');
+    setTimeout(() => screen.style.display = 'none', 800);
+  } else {
+    for (let i = 0; i < 4; i++) {
+      const box = document.getElementById('pw' + i);
+      box.classList.add('error');
+    }
+    document.getElementById('pw-error').textContent = 'Try again...';
+    setTimeout(() => { pwValue = ''; updateBoxes(); }, 600);
+  }
+}
+
+// ===== GIFT OPEN =====
+let giftOpened = false;
+function openGift() {
+  if (giftOpened) return;
+  giftOpened = true;
+
+  const screen = document.getElementById('explosion-screen');
+  screen.style.display = 'block';
+  const main = document.getElementById('main-screen');
+  main.style.transition = 'transform 0.3s, opacity 0.3s';
+  main.style.transform = 'scale(1.3)';
+  main.style.opacity = '0';
+  setTimeout(() => main.style.display = 'none', 300);
+
+  const shuffled = [...PHOTOS].sort(() => Math.random() - 0.5);
+  const shown = shuffled.slice(0, 20);
+
+  shown.forEach((src, i) => {
+    setTimeout(() => {
+      const img = document.createElement('img');
+      img.className = 'fly-photo';
+      img.src = src;
+      const angle = (i / shown.length) * 360 + (Math.random() - 0.5) * 30;
+      const dist = 200 + Math.random() * 180;
+      const rad = angle * Math.PI / 180;
+      const tx = 50 + Math.cos(rad) * dist / window.innerWidth * 100;
+      const ty = 50 + Math.sin(rad) * dist / window.innerHeight * 100;
+      const rot = (Math.random() - 0.5) * 40;
+      const size = 120 + Math.random() * 60;
+      img.style.cssText = `left:50%;top:50%;transform:translate(-50%,-50%);width:${size}px;height:${size}px;`;
+      screen.appendChild(img);
+      img.animate([
+        { left:'50%', top:'50%', transform:'translate(-50%,-50%) scale(0) rotate(0deg)', opacity:0 },
+        { left:`${tx}%`, top:`${ty}%`, transform:`translate(-50%,-50%) scale(1) rotate(${rot}deg)`, opacity:1 }
+      ], { duration:600 + Math.random()*400, easing:'cubic-bezier(0.22,0.61,0.36,1)', fill:'forwards', delay:i*50 });
+      img.addEventListener('click', () => openViewer(src));
+    }, i * 60);
+  });
+
+  const envBtn = document.getElementById('envelope-btn');
+  setTimeout(() => {
+    envBtn.classList.add('show');
+    launchConfetti();
+  }, shown.length * 60 + 800);
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = ['#FF6B9D','#c76bff','#FFD700','#ff8fab','#a8edea','#fed6e3'];
+  for (let i = 0; i < 80; i++) {
+    const dot = document.createElement('div');
+    dot.style.cssText = `position:fixed;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};left:${30+Math.random()*40}%;top:50%;pointer-events:none;z-index:999;`;
+    document.body.appendChild(dot);
+    const tx = (Math.random()-0.5)*window.innerWidth;
+    const ty = (Math.random()-0.5)*window.innerHeight;
+    dot.animate([
+      {transform:'translate(0,0) scale(1)',opacity:1},
+      {transform:`translate(${tx}px,${ty}px) scale(0)`,opacity:0}
+    ], {duration:1000+Math.random()*1000, easing:'ease-out', fill:'forwards'});
+    setTimeout(() => dot.remove(), 2200);
+  }
+}
+
+// ===== LETTER =====
+function openLetter() {
+  const screen  = document.getElementById('letter-screen');
+  const body    = document.getElementById('scroll-body');
+  const content = document.getElementById('scroll-content');
+  const magBtn  = document.getElementById('magnifier-btn');
+
+  body.classList.remove('unrolling');
+  body.style.maxHeight = '0';
+  body.style.transition = '';
+  content.style.animationName = 'none';
+  void body.offsetWidth;
+
+  screen.classList.add('active');
+  magBtn.classList.add('visible');
+
+  requestAnimationFrame(() => {
+    body.classList.add('unrolling');
+    setTimeout(() => { content.style.animationName = ''; }, 50);
+  });
+}
+
+function closeLetter() {
+  const screen = document.getElementById('letter-screen');
+  const body   = document.getElementById('scroll-body');
+  const magBtn = document.getElementById('magnifier-btn');
+
+  body.style.transition = 'max-height 0.6s ease-in';
+  body.style.maxHeight  = '0';
+  setTimeout(() => {
+    screen.classList.remove('active');
+    body.classList.remove('unrolling');
+    body.style.transition = '';
+    body.style.maxHeight  = '';
+    magBtn.classList.remove('visible','active');
+    document.getElementById('scroll-content').classList.remove('magnified');
+  }, 650);
+  document.getElementById('open-letter-btn').classList.add('show');
+}
+
+// ===== MAGNIFIER =====
+function toggleMagnifier() {
+  const content = document.getElementById('scroll-content');
+  const btn = document.getElementById('magnifier-btn');
+  content.classList.toggle('magnified');
+  btn.classList.toggle('active');
+}
+
+// ===== PHOTO VIEWER =====
+let viewerIndex = 0;
+function openViewer(src) {
+  viewerIndex = PHOTOS.indexOf(src);
+  if (viewerIndex < 0) viewerIndex = 0;
+  document.getElementById('viewer-img').src = PHOTOS[viewerIndex];
+  document.getElementById('photo-viewer').classList.add('active');
+}
+function closeViewer() {
+  document.getElementById('photo-viewer').classList.remove('active');
+}
+function changePhoto(dir) {
+  viewerIndex = (viewerIndex + dir + PHOTOS.length) % PHOTOS.length;
+  const img = document.getElementById('viewer-img');
+  img.style.opacity = '0';
+  img.style.transition = 'opacity 0.2s';
+  setTimeout(() => { img.src = PHOTOS[viewerIndex]; img.style.opacity = '1'; }, 200);
+}
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('photo-viewer').classList.contains('active')) {
+    if (e.key === 'ArrowLeft') changePhoto(-1);
+    if (e.key === 'ArrowRight') changePhoto(1);
+    if (e.key === 'Escape') closeViewer();
+  }
+  if (e.key === 'Escape' && document.getElementById('letter-screen').classList.contains('active')) closeLetter();
+});
+</script>
+</body>
+</html>
