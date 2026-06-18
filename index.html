@@ -331,25 +331,55 @@
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* Magnified state */
-  .scroll-content.magnified .letter-body { font-size: 1.35rem; line-height: 2.2; }
-  .scroll-content.magnified .letter-header h2 { font-size: 1.8rem; }
+  /* ===== MAGNIFIER VEIL ===== */
+  /* Dark veil over the scroll — hole follows cursor */
+  #mag-veil {
+    display: none;
+    position: absolute;
+    inset: -20px;           /* slightly oversized so edges stay dark */
+    pointer-events: none;
+    z-index: 20;
+    background: radial-gradient(
+      circle 85px at var(--mag-x, -400px) var(--mag-y, -400px),
+      transparent 0px,
+      transparent 58px,
+      rgba(22, 8, 2, 0.96) 82px
+    );
+    transition: none;
+  }
+  #mag-veil.active { display: block; }
 
-  /* Magnifier button */
+  /* Custom magnifier glass cursor */
+  #mag-cursor {
+    display: none;
+    position: fixed;
+    width: 120px;
+    height: 120px;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-42%, -42%);
+  }
+  #mag-cursor.active { display: block; }
+
+  /* Hide native cursor over the scroll body in mag mode */
+  #letter-screen.mag-mode .scroll-body { cursor: none; }
+  #letter-screen.mag-mode .scroll-content { cursor: none; }
+
+  /* Magnifier toggle button */
   #magnifier-btn {
     position: fixed;
     bottom: 28px;
     right: 22px;
     z-index: 400;
-    width: 52px;
-    height: 52px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, #ff6b9d, #c76bff);
+    background: linear-gradient(135deg, #c76bff, #ff6b9d);
     color: white;
-    font-size: 1.5rem;
-    box-shadow: 0 6px 20px rgba(255,107,157,0.5);
+    font-size: 1.4rem;
+    box-shadow: 0 6px 20px rgba(199,107,255,0.5);
     display: none;
     align-items: center;
     justify-content: center;
@@ -357,7 +387,8 @@
   }
   #magnifier-btn:hover { transform: scale(1.12); }
   #magnifier-btn.visible { display: flex; }
-  #magnifier-btn.active { background: linear-gradient(135deg, #c76bff, #ff6b9d); }
+  /* When OFF (normal reading mode) */
+  #magnifier-btn.mag-off { background: linear-gradient(135deg, #ff6b9d, #c76bff); }
 
   /* Letter close button */
   .letter-close {
@@ -645,10 +676,11 @@
 <!-- ===== LETTER SCREEN ===== -->
 <div id="letter-screen">
   <button class="letter-close" onclick="closeLetter()">&#x2715;</button>
-  <button id="magnifier-btn" onclick="toggleMagnifier()" title="Zoom in/out">&#x1F50D;</button>
+  <button id="magnifier-btn" onclick="toggleMagnifier()" title="Toggle magnifier">&#x1F50D;</button>
   <div class="scroll-wrapper">
     <div class="scroll-rod"></div>
     <div class="scroll-body" id="scroll-body">
+      <div id="mag-veil"></div>
       <div class="scroll-content" id="scroll-content">
         <div class="letter-header">
           <h2>Happy Birthdayyy to my dearest Maral</h2>
@@ -673,6 +705,27 @@ Uurhairuu ywhgv ch bj mgdgv bolhoor hairn zawtaii bh bhaaa tiim bolhoor ali bolh
     </div>
     <div class="scroll-rod"></div>
   </div>
+</div>
+
+<!-- Magnifier glass cursor (follows mouse) -->
+<div id="mag-cursor">
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+    <!-- Glass circle with slight warm tint -->
+    <circle cx="50" cy="50" r="46" fill="rgba(255,245,210,0.18)" stroke="rgba(200,160,60,0.95)" stroke-width="5"/>
+    <!-- Inner ring shimmer -->
+    <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-dasharray="8 6"/>
+    <!-- Handle -->
+    <rect x="84" y="84" width="10" height="36" rx="5"
+      fill="url(#hg)" transform="rotate(45 84 84)"/>
+    <!-- Highlight glint -->
+    <ellipse cx="34" cy="32" rx="8" ry="5" fill="rgba(255,255,255,0.35)" transform="rotate(-30 34 32)"/>
+    <defs>
+      <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#c8a840"/>
+        <stop offset="100%" stop-color="#6b4c10"/>
+      </linearGradient>
+    </defs>
+  </svg>
 </div>
 
 <!-- ===== PHOTO VIEWER ===== -->
@@ -867,7 +920,11 @@ function openLetter() {
 
   requestAnimationFrame(() => {
     body.classList.add('unrolling');
-    setTimeout(() => { content.style.animationName = ''; }, 50);
+    setTimeout(() => {
+      content.style.animationName = '';
+      // Auto-enable magnifier once scroll is open
+      setTimeout(initMagnifier, 1800);
+    }, 50);
   });
 }
 
@@ -883,19 +940,80 @@ function closeLetter() {
     body.classList.remove('unrolling');
     body.style.transition = '';
     body.style.maxHeight  = '';
-    magBtn.classList.remove('visible','active');
-    document.getElementById('scroll-content').classList.remove('magnified');
+    magActive = false;
+    magBtn.classList.remove('visible','mag-off');
+    document.getElementById('mag-veil').classList.remove('active');
+    document.getElementById('mag-cursor').classList.remove('active');
+    document.getElementById('letter-screen').classList.remove('mag-mode');
   }, 650);
   document.getElementById('open-letter-btn').classList.add('show');
 }
 
 // ===== MAGNIFIER =====
-function toggleMagnifier() {
-  const content = document.getElementById('scroll-content');
-  const btn = document.getElementById('magnifier-btn');
-  content.classList.toggle('magnified');
-  btn.classList.toggle('active');
+let magActive = true; // on by default when letter opens
+
+function initMagnifier() {
+  magActive = true;
+  document.getElementById('mag-veil').classList.add('active');
+  document.getElementById('mag-cursor').classList.add('active');
+  document.getElementById('letter-screen').classList.add('mag-mode');
+  document.getElementById('magnifier-btn').classList.remove('mag-off');
+  // Move veil hole offscreen so everything is hidden until cursor enters
+  document.getElementById('mag-veil').style.setProperty('--mag-x', '-400px');
+  document.getElementById('mag-veil').style.setProperty('--mag-y', '-400px');
 }
+
+function toggleMagnifier() {
+  magActive = !magActive;
+  const veil   = document.getElementById('mag-veil');
+  const cursor = document.getElementById('mag-cursor');
+  const screen = document.getElementById('letter-screen');
+  const btn    = document.getElementById('magnifier-btn');
+
+  if (magActive) {
+    veil.classList.add('active');
+    cursor.classList.add('active');
+    screen.classList.add('mag-mode');
+    btn.classList.remove('mag-off');
+    veil.style.setProperty('--mag-x', '-400px');
+    veil.style.setProperty('--mag-y', '-400px');
+  } else {
+    veil.classList.remove('active');
+    cursor.classList.remove('active');
+    screen.classList.remove('mag-mode');
+    btn.classList.add('mag-off');
+  }
+}
+
+function moveMag(clientX, clientY) {
+  if (!magActive) return;
+  const cursor = document.getElementById('mag-cursor');
+  cursor.style.left = clientX + 'px';
+  cursor.style.top  = clientY + 'px';
+
+  const veil = document.getElementById('mag-veil');
+  const rect = document.getElementById('scroll-body').getBoundingClientRect();
+  veil.style.setProperty('--mag-x', (clientX - rect.left + 20) + 'px');
+  veil.style.setProperty('--mag-y', (clientY - rect.top  + 20) + 'px');
+}
+
+// Listen for mouse/touch anywhere on the letter screen
+document.addEventListener('mousemove', e => {
+  if (!document.getElementById('letter-screen').classList.contains('active')) return;
+  moveMag(e.clientX, e.clientY);
+});
+document.addEventListener('touchmove', e => {
+  if (!document.getElementById('letter-screen').classList.contains('active')) return;
+  const t = e.touches[0];
+  moveMag(t.clientX, t.clientY);
+}, { passive: true });
+
+// Hide hole when cursor leaves the window
+document.addEventListener('mouseleave', () => {
+  if (!magActive) return;
+  document.getElementById('mag-veil').style.setProperty('--mag-x', '-400px');
+  document.getElementById('mag-veil').style.setProperty('--mag-y', '-400px');
+});
 
 // ===== PHOTO VIEWER =====
 let viewerIndex = 0;
